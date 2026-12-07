@@ -37,36 +37,36 @@ public class SecurityConfig {
                                     ErpProperties props, ObjectMapper json,
                                     ClientRegistrationRepository registrations) throws Exception {
         http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/oauth2/**", "/login/**", "/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/me", "/api/me/**").authenticated()
-                        .requestMatchers("/api/faculty/**", "/api/departments/**", "/api/salary/**").hasRole(Roles.ADMIN)
-                        .anyRequest().authenticated())
-                .oauth2Login(oauth -> oauth
-                        .authorizationEndpoint(a -> a.authorizationRequestResolver(accountChooser(registrations)))
-                        .userInfoEndpoint(u -> u.oidcUserService(oidcUserService))
-                        .defaultSuccessUrl(props.frontendUrl() + "/", true)
-                        .failureHandler((req, res, ex) -> res.sendRedirect(props.frontendUrl() + "/?loginError="
-                                + URLEncoder.encode(ex.getMessage(), StandardCharsets.UTF_8))))
-                .logout(l -> l
-                        .logoutUrl("/api/logout") // POST only, because CSRF is on
-                        .invalidateHttpSession(true)
-                        .clearAuthentication(true)
-                        .deleteCookies("JSESSIONID")
-                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
-                // The React app reads the XSRF-TOKEN cookie and sends it back as the X-XSRF-TOKEN header.
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(eagerCsrfHandler()))
-                .exceptionHandling(ex -> ex
-                        // API calls get JSON 401/403 instead of a redirect to Google.
-                        .defaultAuthenticationEntryPointFor(
-                                (req, res, e) -> writeError(json, req, res, HttpStatus.UNAUTHORIZED, "Please log in first"),
-                                PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
-                        .accessDeniedHandler((req, res, e) -> writeError(json, req, res, HttpStatus.FORBIDDEN,
-                                e instanceof CsrfException
-                                        ? "Security token missing or expired. Refresh the page and try again."
-                                        : "Only Accounts department employees can do this")));
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/oauth2/**", "/login/**", "/error").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/me", "/api/me/**").authenticated()
+                .requestMatchers("/api/faculty/**", "/api/departments/**", "/api/salary/**").hasRole(Roles.ADMIN)
+                .anyRequest().authenticated())
+            .oauth2Login(oauth -> oauth
+                .authorizationEndpoint(a -> a.authorizationRequestResolver(accountChooser(registrations)))
+                .userInfoEndpoint(u -> u.oidcUserService(oidcUserService))
+                .defaultSuccessUrl(props.frontendUrl() + "/", true)
+                .failureHandler((req, res, ex) -> res.sendRedirect(props.frontendUrl() + "/?loginError="
+                        + URLEncoder.encode(ex.getMessage(), StandardCharsets.UTF_8))))
+            .logout(l -> l
+                .logoutUrl("/api/logout") // POST only, because CSRF is on
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("JSESSIONID")
+                .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+            // The React app reads the XSRF-TOKEN cookie and sends it back as the X-XSRF-TOKEN header.
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(eagerCsrfHandler()))
+            .exceptionHandling(ex -> ex
+                // API calls get JSON 401/403 instead of a redirect to Google.
+                .defaultAuthenticationEntryPointFor(
+                        (req, res, e) -> writeError(json, req, res, HttpStatus.UNAUTHORIZED, "Please log in first"),
+                        PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
+                .accessDeniedHandler((req, res, e) -> writeError(json, req, res, HttpStatus.FORBIDDEN,
+                        e instanceof CsrfException
+                                ? "Security token missing or expired. Refresh the page and try again."
+                                : "Only Accounts department employees can do this")));
         return http.build();
     }
 

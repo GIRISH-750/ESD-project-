@@ -52,11 +52,13 @@ Java 21, Maven 3.9+, Node.js 20.19+ (or 22.12+), MySQL 8.
 3. **Backend**
    ```
    cd backend
-   export DB_USERNAME=root DB_PASSWORD=yourpassword
-   export GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
+   Copy `src/main/resources/application-local.properties.example` to
+   `application-local.properties` in the same folder and fill in your DB password and Google
+   client id/secret. It is git-ignored, so secrets never get pushed. Then:
+   ```
    mvn spring-boot:run
    ```
-   On Windows PowerShell use `$env:DB_PASSWORD="yourpassword"` (and the same for the others).
+   (Environment variables `DB_USERNAME`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` also work.)
    Building a jar with `mvn package` also runs the tests, which need MySQL; add `-DskipTests` to skip them.
 
 4. **Frontend**
@@ -68,7 +70,7 @@ Java 21, Maven 3.9+, Node.js 20.19+ (or 22.12+), MySQL 8.
    Open http://localhost:5173 and sign in.
 
 ## Tests
-`backend/src/test/.../SalaryApiTest.java` has 16 API tests (normal and exception flows) and
+`backend/src/test/.../SalaryApiTest.java` has 18 API tests (normal and exception flows) and
 `RoleMappingTest.java` has 4 tests of the Google email → role mapping.
 They need a local MySQL; they rebuild a separate `academic_erp_test` database from `db/`.
 ```

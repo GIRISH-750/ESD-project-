@@ -215,4 +215,19 @@ class SalaryApiTest {
         mvc.perform(get("/api/salary/history").param("employeeId", "1").with(admin()))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void googleLoginAlwaysShowsAccountChooser() throws Exception {
+        mvc.perform(get("/oauth2/authorization/google"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location", startsWith("https://accounts.google.com/")))
+                .andExpect(header().string("Location", containsString("prompt=select_account")));
+    }
+
+    @Test
+    void logoutEndsTheSession() throws Exception {
+        mvc.perform(post("/api/logout").with(admin()).with(csrf()))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().maxAge("JSESSIONID", 0));
+    }
 }

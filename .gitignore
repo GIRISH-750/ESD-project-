@@ -6,3 +6,5 @@ backend/src/main/resources/application-local.properties
 .idea/
 **/.idea/
 *.iml
+
+docs/Project_Explainer_Viva_Guide*.pdf

@@ -1,0 +1,6 @@
+# Copy this file to application-local.properties (same folder) and fill in your values.
+# application-local.properties is git-ignored: never commit it.
+spring.datasource.username=root
+spring.datasource.password=your-mysql-password
+spring.security.oauth2.client.registration.google.client-id=your-client-id.apps.googleusercontent.com
+spring.security.oauth2.client.registration.google.client-secret=your-client-secret
